@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>你的最佳辩位小测试</title>
+<style>
+body{max-width:650px;margin:40px auto;padding:0 20px;font-family:system-ui;color:#222;-webkit-tap-highlight-color:transparent;}
+.welcome h2{font-size:24px;margin:0 0 14px;}
+.welcome .intro,.sub{color:#666;font-size:15px;margin-bottom:22px;line-height:1.7;}
+.btn{display:inline-block;padding:12px 34px;font-size:17px;background:#5a9bdd;color:#fff;border:none;border-radius:10px;cursor:pointer;}
+.btn:hover{background:#4788c9;}
+.ideal-screen h3{font-size:20px;margin:0 0 4px;}
+.ideal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;}
+.ideal-card{border:1px solid #bbb;border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;}
+.ideal-card:hover{background:#f0f7ff;border-color:#7ab;}
+.ideal-card b{font-size:16px;}
+.ideal-card span{color:#5a9bdd;font-size:14px;}
+.ideal-card em{color:#888;font-style:normal;font-size:13px;}
+.ideal-card.none{border-style:dashed;grid-column:1 / -1;}
+.tie-notice{margin:0 0 14px;padding:10px 14px;background:#fff8e6;border:1px solid #f0d98a;border-radius:8px;color:#8a6d1a;font-size:15px;line-height:1.6;}
+.q-item{margin-bottom:22px;}
+.q-text{font-weight:600;font-size:17px;margin:0 0 10px;}
+.opt{margin:8px 0;padding:11px 14px;border:1px solid #bbb;border-radius:8px;cursor:pointer;line-height:1.5;}
+.opt:hover{background:#f0f7ff;border-color:#7ab;}
+.opt:active{background:#e3f0ff;}
+#result{margin-top:30px;font-size:16px;line-height:1.9;}
+#result h3{font-size:22px;margin:0 0 8px;}
+#result h4{font-size:17px;margin:22px 0 6px;border-bottom:1px solid #eee;padding-bottom:4px;}
+.ideal-note{color:#8a6d1a;background:#fff8e6;border:1px solid #f0d98a;border-radius:8px;padding:8px 12px;font-size:15px;margin:12px 0;}
+.bars{margin:14px 0 4px;}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0;}
+.bar .tag{width:36px;font-weight:600;}
+.bar .track{flex:1;height:14px;background:#eee;border-radius:8px;overflow:hidden;}
+.bar .fill{height:100%;background:#5a9bdd;border-radius:8px;transition:width .5s;}
+.bar .num{width:24px;text-align:right;color:#666;}
+.note{color:#666;}
+.disclaimer{margin-top:22px;color:#888;font-size:14px;}
+/* 手机端适配 */
+@media (max-width:520px){
+  body{margin:22px auto;padding:0 16px;}
+  .welcome h2{font-size:21px;}
+  .btn{width:100%;text-align:center;padding:14px 0;font-size:18px;box-sizing:border-box;}
+  .ideal-grid{grid-template-columns:1fr;}
+  .ideal-card{padding:14px;}
+  .ideal-card b{font-size:17px;}
+  .q-text{font-size:16px;}
+  .opt{padding:14px 15px;font-size:16px;box-sizing:border-box;}
+  #result{font-size:15px;}
+  #result h3{font-size:20px;}
+  .opt,.btn,.ideal-card{touch-action:manipulation;}
+}
+</style>
+</head>
+<body>
+<div id="q_container"></div>
+<div id="result"></div>
+
+<script>
+const qList = [
+  {q:"1. 朋友遇到难题来问你，你通常怎么帮？",a:["陪他聊，他问一句你答一句，一起把问题解开","直接点出他想法里最大的问题在哪","帮他列个清单，一步步理清楚该怎么做","先听完，帮他看到这件事更大的意义"],s:["s2","s3","s1","s4"]},
+  {q:"2. 团队里有人观点和你不一样，你会？",a:["直接点出他想法里站不住脚的地方","先把两边逻辑摆在一起，冷静比一比","听完两边，帮大家找到一个都能接受的说法","当场和他一来一回讨论清楚"],s:["s3","s1","s4","s2"]},
+  {q:"3. 遇到突发状况，你的第一反应是？",a:["先安抚大家的情绪，再看整个局面","随机应变，走一步看一步","立刻找到问题到底出在哪","先稳住，把手头已知的信息理一遍"],s:["s4","s2","s3","s1"]},
+  {q:"4. 看到别人发言很精彩，你最佩服他哪一点？",a:["逻辑严密，一环扣一环","问题问得又准又狠，直击要害","反应太快，什么话都接得住","讲得太有感染力，全场都安静了"],s:["s1","s3","s2","s4"]},
+  {q:"5. 面对压力时，你通常？",a:["越有压力越想反击，一点都不能输","告诉自己稳住节奏，最后一定能圆回来","让自己冷静下来，稳住立场","越有压力越想积极应对，正面接招"],s:["s3","s4","s1","s2"]},
+  {q:"6. 平时面对一堆信息，你习惯？",a:["边看边想：别人会怎么看，我该怎么回应","先看整体结构，再关注细节","先想这条信息对大家意味着什么","先找细节里的矛盾点"],s:["s2","s1","s4","s3"]},
+  {q:"7. 别人抛出一个复杂的观点，你会先？",a:["想想这个观点对在场的人会有什么影响","理清他整体的逻辑脉络","快速挑出里面的矛盾和漏洞","心里飞快盘算：我怎么回应最合适"],s:["s4","s1","s3","s2"]},
+  {q:"8. 拿到一个需要讨论的话题，你更愿意？",a:["先静下心，把整件事的框架理清楚，形成一套完整思路","先想想这个话题背后，到底想说明一个什么道理","先想想大家会怎么争，自己怎么接住每一句话","先找这个话题里最站不住脚的地方在哪"],s:["s1","s4","s2","s3"]},
+  {q:"9. 和人面对面、一句接一句地争论时，你的状态是？",a:["很享受见招拆招、有来有往的过程","一边争一边记，心里盘算着怎么收个漂亮的尾","最好提前准备充分，临场过招会有点紧张","越说越兴奋，总想抓住对方的破绽"],s:["s2","s4","s1","s3"]},
+  {q:"10. 大家聊着聊着跑题了、越聊越乱，你倾向？",a:["先默默把大家的观点都记下来，等乱完了再总结","抓住混乱里冒出来的漏洞，追问到底","灵活地接话，一边聊一边把局面带回来","站出来，把话题拉回主线"],s:["s4","s3","s2","s1"]},
+  {q:"11. 讨论进行到一半时，你更擅长？",a:["盯住某句话，立刻发起追问","顺着别人的话马上接下去","记住整场发生了什么，随时能复述出来","把跑偏的思路拉回主线"],s:["s3","s2","s4","s1"]},
+  {q:"12. 准备发言材料时，你更喜欢？",a:["写成完整、有条理的文字稿","把对方可能说的几种话都预想一遍，备好应对","先想清楚最后要落在一个什么主题上","只记几个对方的漏洞，到时候见机追问"],s:["s1","s2","s4","s3"]},
+  {q:"13. 你更习惯哪种发言方式？",a:["放慢节奏，讲得稳、讲得有感情","一个问题接一个问题地追问","一口气把道理讲完整、讲透彻","简短回应，一句接一句"],s:["s4","s3","s1","s2"]},
+  {q:"14. 你更看重哪一点？",a:["有来有往、反应够快","直击要害，问得对方哑口无言","表达有感染力，能打动别人","逻辑完整、想得通、站得住"],s:["s2","s3","s4","s1"]},
+  {q:"15. 讨论快结束时，你最想做的是？",a:["把整场观点再理一遍，确认没跑偏","总结大家说过的话，把主题升华一下","继续追击还没被解决的老问题","把还没讲清楚的几个点赶紧补一补"],s:["s1","s4","s3","s2"]},
+  {q:"16. 大家一起自由发言时，你？",a:["瞄准对方的漏洞，起身追问","先不急着开口，把整场的线索捋顺了再说","有机会就起来说两句，保持参与感","等到最后，来一段漂亮的收尾"],s:["s3","s1","s2","s4"]}
+];
+
+//决胜题：仅当主问题得分非常接近时追加，用于打破平局
+const tbList = [
+  {q:"周末和朋友们组队参加活动，分工时你更想要？",a:["负责现场灵活协调、随时补位","负责最后总结复盘、给大家鼓劲","负责把整体计划和时间安排清楚","负责盯进度、挑出方案里的问题"],s:["s2","s4","s1","s3"]},
+  {q:"朋友群里突然吵起来了，你通常？",a:["直接指出谁的话里站不住脚","先把两边各自的观点理清楚再说","出来打圆场，你来我往地劝","等大家冷静后，帮大家总结达成共识"],s:["s3","s1","s2","s4"]},
+  {q:"计划一次旅行，你的强项是？",a:["把旅行整理成照片、文字，好好收个尾","做攻略，把行程排得明明白白","先排查哪里容易踩坑、被坑","路上随机应变，什么状况都能接住"],s:["s4","s1","s3","s2"]},
+  {q:"看一部烧脑的电影，你最享受哪部分？",a:["和朋友边看边猜、互相抬杠","把人物关系和剧情脉络理清楚","回味结尾想表达的主题和意义","找里面的逻辑漏洞和伏笔"],s:["s2","s1","s4","s3"]},
+  {q:"小组作业里，你最常扮演哪个角色？",a:["搭框架、分任务、定进度","指出方案里行不通的地方","汇总大家的成果、写总结","讨论时积极发言、帮大家往前推"],s:["s1","s3","s4","s2"]},
+  {q:"你最能记住的，通常是哪类瞬间？",a:["一个一针见血、戳破问题的时刻","一段打动人心的总结或演讲","一次你来我往、妙语连珠的对话","一条清晰完整、逻辑通顺的思路"],s:["s3","s4","s2","s1"]}
+];
+
+//状态
+let score={s1:0,s2:0,s3:0,s4:0};
+let cur=0;
+let screen="welcome";   // "welcome" 欢迎 / "ideal" 选理想辩位 / "main" 主问题 / "tie" 决胜题
+let tbShown=false;
+let answered=0;
+let ideal=null;         // 开局选中的理想辩位，如 "s1"，null 表示无倾向
+const IDEAL_BONUS=1;    // 理想辩位的加权加成（一点小倾向）
+
+function addPoints(sel){
+  if(sel.includes("1")) score.s1++;
+  if(sel.includes("2")) score.s2++;
+  if(sel.includes("3")) score.s3++;
+  if(sel.includes("4")) score.s4++;
+  answered++;
+}
+
+// 最终分数 = 答题得分 + 理想辩位加成
+function rank(){
+  const s={s1:score.s1,s2:score.s2,s3:score.s3,s4:score.s4};
+  if(ideal) s[ideal]+=IDEAL_BONUS;
+  return [
+    {k:"s1",name:"一辩",v:s.s1},
+    {k:"s2",name:"二辩",v:s.s2},
+    {k:"s3",name:"三辩",v:s.s3},
+    {k:"s4",name:"四辩",v:s.s4}
+  ].sort((a,b)=>b.v-a.v);
+}
+
+function render(){
+  if(screen==="welcome"){ renderWelcome(); return; }
+  if(screen==="ideal"){ renderIdeal(); return; }
+  const item = screen==="main" ? qList[cur] : tbList[cur];
+  const opts=item.a.map((text,i)=>`<div class="opt" onclick="choose(${i})">${text}</div>`).join("");
+  let notice="";
+  if(screen==="tie" && !tbShown){
+    notice=`<div class="tie-notice">⚡ 前面的答案里有好几个风格非常接近，再加答 ${tbList.length} 道决胜题，帮你分出高下！</div>`;
+    tbShown=true;
+  }
+  q_container.innerHTML=`
+    <div class="q-item">
+      ${notice}
+      <p class="q-text">${item.q}</p>
+      ${opts}
+    </div>
+  `
+}
+
+//欢迎界面
+function renderWelcome(){
+  result.innerHTML="";
+  q_container.innerHTML=`
+    <div class="welcome">
+      <h2>🏛 辩论新手也能做的「最佳辩位」测试</h2>
+      <p class="intro">辩论队一般有四个位置，分工各不相同：有负责搭框架、定方向的，有负责正面交锋、灵活应变的，有专门挑漏洞、犀利进攻的，还有负责收尾、升华立意的。下面 16 道小题全用生活化的说法提问，凭第一感觉选就行；<b>如果几个风格得分太接近，还会追加几道决胜题帮你分个高下。</b>测完会告诉你最适合你的位置，还有一句写给你的评语。</p>
+      <button class="btn" onclick="goIdeal()">🚀 开始测试</button>
+    </div>
+  `;
+}
+function goIdeal(){ screen="ideal"; render(); }
+
+//理想辩位选择
+function renderIdeal(){
+  const list=[
+    {k:"s1",n:"一辩",d:"把方向、定框架，稳扎稳打"},
+    {k:"s2",n:"二辩",d:"反应快，见招拆招"},
+    {k:"s3",n:"三辩",d:"专找漏洞，追根究底"},
+    {k:"s4",n:"四辩",d:"记全场，收尾升华"}
+  ];
+  const cards=list.map(x=>`
+    <div class="ideal-card" onclick="pickIdeal('${x.k}')">
+      <b>${x.n}</b>
+      <em>${x.d}</em>
+    </div>`).join("");
+  q_container.innerHTML=`
+    <div class="ideal-screen">
+      <h3>🎯 开局先选一个你「理想中」的辩位</h3>
+      <p class="sub">选一个你希望成为的样子。选完后，结果会向它<b>稍微偏一点点</b>（加成很小，不会盖过你真实的答题倾向）；也可以选「无辩位倾向」，让结果完全由答题决定。</p>
+      <div class="ideal-grid">
+        ${cards}
+        <div class="ideal-card none" onclick="pickIdeal(null)">
+          <b>无辩位倾向</b>
+          <em>不给自己预设，结果完全由你的回答决定</em>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function pickIdeal(k){
+  ideal=k;
+  screen="main";
+  cur=0;
+  render();
+}
+
+function choose(idx){
+  const item = screen==="main" ? qList[cur] : tbList[cur];
+  addPoints(item.s[idx]);
+
+  cur++;
+  if(screen==="main"){
+    if(cur<qList.length){
+      render();
+    }else{
+      const r=rank();
+      if(r[0].v - r[1].v > 1){
+        showResult();
+      }else{
+        screen="tie";
+        cur=0;
+        render();
+      }
+    }
+  }else{
+    if(cur<tbList.length){
+      render();
+    }else{
+      showResult();
+    }
+  }
+}
+
+function showResult(){
+  q_container.innerHTML="";
+  const map=[
+    {k:"s1",n:"一辩",
+     mean:"通俗地说，你就是团队里负责“把方向、定框架”的那个人：别人说得天花乱坠时，你能把思路收拢成一条清晰的线。",
+     eval:"你是一个先思考、后行动的人，做事稳妥、逻辑感强，认真起来特别让人放心。你不一定是最出风头的那一个，但一定是全队最有底气的那一个。",
+     adv:"试着偶尔放下准备好的稿子、临场多说两句，让稳重里多一点灵活，你会更全面。"},
+    {k:"s2",n:"二辩",
+     mean:"通俗地说，你就是团队里反应最快、最能接招的那个人：别人一开口，你马上就能顶回去，一进一退都不慌。",
+     eval:"你反应敏捷、敢说敢做，天生不怕与人过招，越是被质疑，越能快速组织语言回应，是典型的实战型选手。",
+     adv:"冲锋之余偶尔停下来看看全局，让每一次回应都对准主线，你的灵活会更有杀伤力。"},
+    {k:"s3",n:"三辩",
+     mean:"通俗地说，你就是团队里专找漏洞、打要害的那个人：别人的话里只要有一点破绽，都逃不过你的眼睛。",
+     eval:"你观察力敏锐、专注细节、敢于追问到底，是天生的“较真派”——但你的较真建立在认真倾听之上，这正是辩论里最难得的素质。",
+     adv:"锋芒之外多照顾一下队友的节奏，你犀利、别人跟不上也白搭，配合好才是最强状态。"},
+    {k:"s4",n:"四辩",
+     mean:"通俗地说，你就是团队里负责收尾、拔高立意的那个人：大家吵成一团时，你能把所有人的话串成一条线，讲出更有分量的价值。",
+     eval:"你视野开阔、善于倾听和共情，能在纷乱里抓住重点，说出打动人心的总结，是团队里最有“分量”的声音。",
+     adv:"别等到最后才开口，试着在讨论中途就亮出你的见解，你的总结力会更早派上用场。"}
+  ];
+
+  const arr=rank();
+  const top1=arr[0];
+  const top2=arr[1];
+  const i1=map.find(x=>x.k==top1.k);
+  const i2=map.find(x=>x.k==top2.k);
+  const total=Math.max(1,arr.reduce((a,x)=>a+x.v,0));
+
+  let html="";
+
+  if(top1.v>top2.v){
+    html+=`<h3>🎯 你的最佳辩位：${i1.n}</h3>`;
+  }else{
+    html+=`<h3>⚖ 你的适配辩位：${i1.n} 与 ${i2.n}（分数非常接近，两个位置都很适合你）</h3>`;
+  }
+
+  // 理想辩位加成提示
+  if(ideal){
+    const ii=map.find(x=>x.k==ideal);
+    html+=`<p class="ideal-note">🏷 你开局选择了偏向「${ii.n}」，结果已加上一点加权（+${IDEAL_BONUS} 分）。</p>`;
+  }
+
+  // 四个位置得分条
+  html+=`<div class="bars">`;
+  for(const s of arr){
+    const w=Math.round(s.v/total*100);
+    html+=`<div class="bar"><span class="tag">${s.name}</span><div class="track"><div class="fill" style="width:${w}%"></div></div><span class="num">${s.v}</span></div>`;
+  }
+  html+=`</div>`;
+
+  // 评语
+  if(top1.v>top2.v){
+    html+=`<div class="review">
+      <h4>📝 给你的评语</h4>
+      <p>${i1.mean}</p>
+      <p>${i1.eval}</p>
+      <p class="note"><b>一点小建议：</b>${i1.adv}</p>
+    </div>`;
+  }else{
+    html+=`<div class="review">
+      <h4>📝 给你的评语</h4>
+      <p>${i1.mean}</p>
+      <p>${i2.mean}</p>
+      <p class="note"><b>一点小建议：</b>两个方向都很适合你，可以先从${i1.n}开始尝试，再慢慢感受${i2.n}的乐趣。</p>
+    </div>`;
+  }
+
+  html+=`<p class="disclaimer">提示：测试结果仅供参考。辩论本来就是跨位置学习的运动，任何位置都欢迎你慢慢尝试。</p>`;
+  result.innerHTML=html;
+}
+
+render();
+</script>
+</body>
+</html>
